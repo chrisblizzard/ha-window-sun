@@ -19,7 +19,7 @@
       }
     },
     "error": {
-      "invalid_horizon": "The horizon profile must be at least two azimuth:elevation points listed clockwise, with azimuths 0-359.9 and elevations 0-90."
+      "invalid_horizon": "The horizon profile must be at least two azimuth:elevation points listed clockwise and spanning at most 180 degrees, with azimuths 0-359.9 and elevations 0-90."
     }
   },
   "options": {
@@ -40,7 +40,7 @@
       }
     },
     "error": {
-      "invalid_horizon": "The horizon profile must be at least two azimuth:elevation points listed clockwise, with azimuths 0-359.9 and elevations 0-90."
+      "invalid_horizon": "The horizon profile must be at least two azimuth:elevation points listed clockwise and spanning at most 180 degrees, with azimuths 0-359.9 and elevations 0-90."
     }
   },
   "entity": {

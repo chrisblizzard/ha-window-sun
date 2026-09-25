@@ -11,6 +11,7 @@ from itertools import pairwise
 import math
 
 GRAZING_LIMIT_DEG = 89.9
+MAX_HORIZON_SPAN_DEG = 180
 SCAN_STEP = timedelta(minutes=1)
 RESOLUTION = timedelta(seconds=1)
 
@@ -72,6 +73,12 @@ def parse_horizon(text: str) -> tuple[HorizonPoint, ...]:
     offsets = [(p.azimuth - points[0].azimuth) % 360 for p in points]
     if any(b <= a for a, b in pairwise(offsets)):
         raise HorizonParseError("Points must be listed clockwise without repeats")
+    # A window only sees 90 degrees either side of its normal, so a wider span means
+    # the points were typed counter-clockwise and would silently invert the profile.
+    if offsets[-1] > MAX_HORIZON_SPAN_DEG:
+        raise HorizonParseError(
+            f"Points span more than {MAX_HORIZON_SPAN_DEG} degrees clockwise"
+        )
     return tuple(points)
 
 

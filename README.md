@@ -42,7 +42,7 @@ Settings → Devices & services → Helpers → Create helper → **Window Sun**
 | Glass height | Height of the glass, in inches. |
 | Overhang depth | Horizontal distance from the glass to the overhang's lower outer edge (fascia or gutter bottom), in inches. |
 | Overhang height above the glass | Vertical distance from the top of the glass up to that edge, in inches. |
-| Horizon profile | Optional. Trees or buildings that block low sun, as clockwise `azimuth:elevation` points, e.g. `235:6, 245:11, 255:9`. Elevation is interpolated between points and is 0 outside them. |
+| Horizon profile | Optional. Trees or buildings that block low sun, as `azimuth:elevation` points listed clockwise and spanning at most 180°, e.g. `235:6, 245:11, 255:9`. Elevation is interpolated between points and is 0 outside them. |
 
 All of these except the name can be changed later from the helper's
 **Configure** button.
@@ -82,8 +82,8 @@ update every minute.
 
 [`blueprints/automation/window_sun/close_before_direct_sun.yaml`](blueprints/automation/window_sun/close_before_direct_sun.yaml)
 closes a cover at an offset from **Next direct sun** (10 minutes early by
-default). It also closes the cover when **Direct sun** turns on, in case Home
-Assistant was down at the early time. With **Reopen when direct sun ends** turned
+default), and again when **Direct sun** turns on, in case the early close was
+missed or the cover was opened in between. With **Reopen when direct sun ends** turned
 on, it opens the cover after an optional delay once direct sun ends.
 
 To install it, open the file on GitHub, copy its URL, and import it from
@@ -97,7 +97,8 @@ sun** binary sensor, and the cover.
 - The window frame's side walls aren't modelled, so closing may be slightly
   early when the sun is at a steep angle to the wall.
 - The overhang is assumed to extend well past both sides of the window.
-- The cover closes once per day; if you open it by hand afterwards it stays open.
+- The cover closes at the early time and again when direct sun starts. If you
+  open it by hand after direct sun has started, it stays open.
 - With reopen enabled, the cover opens when direct sun ends even if it was closed
   by hand for another reason.
 
