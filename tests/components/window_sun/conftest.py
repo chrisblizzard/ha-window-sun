@@ -7,6 +7,8 @@ from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from syrupy.assertion import SnapshotAssertion
 
 from custom_components.window_sun import PLATFORMS
 from custom_components.window_sun.const import (
@@ -26,6 +28,16 @@ SIDE_WINDOW_OPTIONS = {
     CONF_OVERHANG_HEIGHT: 12.0,
     CONF_HORIZON: "",
 }
+
+
+@pytest.fixture
+def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
+    """Use the Home Assistant snapshot format whichever plugin registered first.
+
+    Both syrupy and pytest-homeassistant-custom-component define `snapshot`; which
+    one wins depends on plugin load order, which differs between machines.
+    """
+    return snapshot.use_extension(HomeAssistantSnapshotExtension)
 
 
 @pytest.fixture(autouse=True)
