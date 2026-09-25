@@ -144,6 +144,8 @@ def test_parse_horizon(text: str, expected: tuple[HorizonPoint, ...]) -> None:
         pytest.param("245:91, 250:3", id="elevation_out_of_range"),
         pytest.param("245:5", id="single_point"),
         pytest.param("235:6, 255:9, 245:11", id="not_clockwise"),
+        pytest.param("255:9, 235:6", id="two_points_counter_clockwise"),
+        pytest.param("100:5, 290:5", id="wider_than_a_window_can_see"),
         pytest.param("245:5, 245:6", id="duplicate"),
         pytest.param("235:6, 245:11,", id="trailing_comma"),
     ],
