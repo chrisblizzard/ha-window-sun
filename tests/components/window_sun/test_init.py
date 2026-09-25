@@ -82,16 +82,11 @@ async def test_states_change_exactly_at_edges(
 async def test_midnight_recomputes_forecast(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
-    """After local midnight the forecast still points at the new day's start."""
-    tomorrow_noon = MORNING + timedelta(days=1)
-    await _advance_to(
-        hass, freezer, MORNING.replace(hour=23, minute=59) + timedelta(minutes=2)
-    )
-    await _advance_to(hass, freezer, tomorrow_noon)
-    assert (
-        dt_util.as_local(_timestamp(hass, NEXT_DIRECT_SUN)).date()
-        == tomorrow_noon.date()
-    )
+    """Each local day extends the forecast, beyond the first three-day search."""
+    for days in range(1, 5):
+        await _advance_to(hass, freezer, MORNING + timedelta(days=days))
+    later = MORNING + timedelta(days=4)
+    assert dt_util.as_local(_timestamp(hass, NEXT_DIRECT_SUN)).date() == later.date()
 
 
 @pytest.mark.freeze_time(MORNING)
