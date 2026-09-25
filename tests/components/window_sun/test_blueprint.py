@@ -76,7 +76,7 @@ async def _advance_to(
 async def test_closes_ten_minutes_early(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, automation: None
 ) -> None:
-    """With the defaults the cover closes 10 minutes before direct sun, once."""
+    """With the defaults the cover closes 10 minutes early and again at the start."""
     close_calls: list[ServiceCall] = async_mock_service(hass, "cover", "close_cover")
     start = _timestamp(hass, "sensor.side_window_next_direct_sun")
 
