@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "direct_sun": {
+        "default": "mdi:weather-sunny",
+        "state": { "off": "mdi:weather-sunny-off" }
+      }
+    },
+    "sensor": {
+      "next_direct_sun": { "default": "mdi:sun-clock" },
+      "direct_sun_end": { "default": "mdi:weather-sunset" },
+      "profile_angle": { "default": "mdi:angle-acute" },
+      "sun_angle_to_window": { "default": "mdi:sun-angle" },
+      "overhang_shaded_height": { "default": "mdi:arrow-collapse-down" }
+    }
+  }
+}
