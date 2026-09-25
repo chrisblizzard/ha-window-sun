@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a window",
+        "description": "Measure lengths in inches. The overhang depth is horizontal, from the glass to the lower outer edge of the overhang; the overhang height is vertical, from the top of the glass up to that edge.",
+        "data": {
+          "name": "Name",
+          "window_azimuth": "Window azimuth",
+          "glass_height": "Glass height",
+          "overhang_depth": "Overhang depth",
+          "overhang_height": "Overhang height above the glass",
+          "horizon_profile": "Horizon profile"
+        },
+        "data_description": {
+          "window_azimuth": "Compass direction the glass faces (true north, clockwise).",
+          "horizon_profile": "Optional. Clockwise list of azimuth:elevation points where trees or buildings block low sun, for example 235:6, 245:11, 255:9."
+        }
+      }
+    },
+    "error": {
+      "invalid_horizon": "The horizon profile must be at least two azimuth:elevation points listed clockwise, with azimuths 0-359.9 and elevations 0-90."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "Measure lengths in inches. The overhang depth is horizontal, from the glass to the lower outer edge of the overhang; the overhang height is vertical, from the top of the glass up to that edge.",
+        "data": {
+          "window_azimuth": "Window azimuth",
+          "glass_height": "Glass height",
+          "overhang_depth": "Overhang depth",
+          "overhang_height": "Overhang height above the glass",
+          "horizon_profile": "Horizon profile"
+        },
+        "data_description": {
+          "window_azimuth": "Compass direction the glass faces (true north, clockwise).",
+          "horizon_profile": "Optional. Clockwise list of azimuth:elevation points where trees or buildings block low sun, for example 235:6, 245:11, 255:9."
+        }
+      }
+    },
+    "error": {
+      "invalid_horizon": "The horizon profile must be at least two azimuth:elevation points listed clockwise, with azimuths 0-359.9 and elevations 0-90."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "direct_sun": {
+        "name": "Direct sun",
+        "state": {
+          "on": "Sunlit",
+          "off": "Shaded"
+        }
+      }
+    },
+    "sensor": {
+      "next_direct_sun": { "name": "Next direct sun" },
+      "direct_sun_end": { "name": "Direct sun end" },
+      "profile_angle": { "name": "Profile angle" },
+      "sun_angle_to_window": { "name": "Sun angle to window" },
+      "overhang_shaded_height": { "name": "Overhang shaded height" }
+    }
+  }
+}

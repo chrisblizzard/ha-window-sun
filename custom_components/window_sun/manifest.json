@@ -1,0 +1,13 @@
+{
+  "domain": "window_sun",
+  "name": "Window Sun",
+  "codeowners": ["@chrisblizzard"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/chrisblizzard/ha-window-sun",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/chrisblizzard/ha-window-sun/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
