@@ -43,7 +43,10 @@ blueprint:
       input:
         close_offset:
           name: Close offset
-          description: When to close, relative to the first direct sun. Negative closes early.
+          description: >-
+            When to close, relative to the first direct sun. Use zero or a negative
+            value: the cover always closes when direct sun starts, so a positive
+            offset has no effect.
           default:
             hours: 0
             minutes: -10

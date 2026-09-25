@@ -53,7 +53,8 @@ At a known time, measure how far the sun patch reaches straight into the room
 from the bottom of the window. With the sun's azimuth `A` and elevation `e` at
 that minute (from `sun.sun` history) and your window azimuth `W`:
 
-- `γ = A − W`, and `tan Ω = tan e / cos γ`
+- `γ = A − W`, wrapped into −180…180 (so W = 350, A = 10 gives 20), and
+  `tan Ω = tan e / cos γ`
 - lit glass = reach × `tan Ω`, so the shaded band = glass height − lit glass
 - the shaded band = `depth × tan Ω − height`
 
@@ -82,7 +83,7 @@ update every minute.
 
 [`blueprints/automation/window_sun/close_before_direct_sun.yaml`](blueprints/automation/window_sun/close_before_direct_sun.yaml)
 closes a cover at an offset from **Next direct sun** (10 minutes early by
-default), and again when **Direct sun** turns on, in case the early close was
+default; use zero or a negative offset), and again when **Direct sun** turns on, in case the early close was
 missed or the cover was opened in between. With **Reopen when direct sun ends** turned
 on, it opens the cover after an optional delay once direct sun ends.
 
@@ -101,6 +102,9 @@ sun** binary sensor, and the cover.
   open it by hand after direct sun has started, it stays open.
 - With reopen enabled, the cover opens when direct sun ends even if it was closed
   by hand for another reason.
+- Changing a window's settings reloads the helper. If the new settings put the
+  sun on the glass right away, the blueprint doesn't close the cover for the
+  rest of that afternoon (a reload looks the same as a restart); close it by hand.
 
 ## Troubleshooting
 
@@ -112,7 +116,8 @@ sun** binary sensor, and the cover.
   days, for example a north-facing window in winter, or a horizon profile that
   blocks everything.
 - **Diagnostics.** The helper's device page offers *Download diagnostics* with the
-  settings and forecast intervals (no location).
+  settings and forecast intervals. It contains no coordinates, but the forecast
+  times imply your approximate location, so review it before sharing.
 
 ## Removal
 
