@@ -1,0 +1,136 @@
+# Window Sun
+
+A Home Assistant helper that forecasts when direct sun will reach a window's
+glass, taking a roof overhang into account. Use it to close a shade just before
+the sun gets past the overhang, and optionally to reopen it when the direct sun
+ends.
+
+## How it works
+
+For each window you enter the compass direction the glass faces, the glass
+height, and where the overhang's lower outer edge is: how far it sticks out from
+the glass (depth) and how far it sits above the top of the glass (height). From
+the sun's position at your Home Assistant location, the helper works out how
+much of the glass the overhang shades. As soon as any glass is lit, that's
+direct sun.
+
+The forecast covers today and the next two days. It's recomputed each local
+midnight, when you change the window's settings, and when Home Assistant's
+location changes. The direct sun entities switch at the computed second rather
+than on a polling interval.
+
+## Installation
+
+Requires Home Assistant 2026.9 or later.
+
+**HACS:** HACS → ⋮ → Custom repositories → add
+`https://github.com/chrisblizzard/ha-window-sun` as an *Integration*, install
+**Window Sun**, and restart Home Assistant.
+
+**Manually:** copy (or bind-mount) `custom_components/window_sun` from this
+repository into your Home Assistant `config/custom_components/` directory and
+restart Home Assistant.
+
+## Adding a window
+
+Settings → Devices & services → Helpers → Create helper → **Window Sun**.
+
+| Field | Meaning |
+|---|---|
+| Name | Used for the device and entity names, e.g. "Side window". |
+| Window azimuth | Compass direction the glass faces, in degrees from true north, clockwise (west is 270). |
+| Glass height | Height of the glass, in inches. |
+| Overhang depth | Horizontal distance from the glass to the overhang's lower outer edge (fascia or gutter bottom), in inches. |
+| Overhang height above the glass | Vertical distance from the top of the glass up to that edge, in inches. |
+| Horizon profile | Optional. Trees or buildings that block low sun, as clockwise `azimuth:elevation` points, e.g. `235:6, 245:11, 255:9`. Elevation is interpolated between points and is 0 outside them. |
+
+All of these except the name can be changed later from the helper's
+**Configure** button.
+
+### Measuring with shadows instead of a ladder
+
+At a known time, measure how far the sun patch reaches straight into the room
+from the bottom of the window. With the sun's azimuth `A` and elevation `e` at
+that minute (from `sun.sun` history) and your window azimuth `W`:
+
+- `γ = A − W`, and `tan Ω = tan e / cos γ`
+- lit glass = reach × `tan Ω`, so the shaded band = glass height − lit glass
+- the shaded band = `depth × tan Ω − height`
+
+Two readings at different times (early and mid-afternoon work well) give two
+equations to solve for depth and height. To add a horizon point, note the minute
+direct sun leaves the glass on a clear evening; the sun's azimuth and elevation
+at that minute is the point.
+
+## Entities
+
+For a window named "Side window":
+
+| Entity | Description |
+|---|---|
+| `binary_sensor.side_window_direct_sun` | On while direct sun reaches the glass. |
+| `sensor.side_window_next_direct_sun` | When direct sun next starts. Keeps today's time until that moment, then moves to the next day. |
+| `sensor.side_window_direct_sun_end` | When the current (or next) period of direct sun ends. |
+| `sensor.side_window_profile_angle` | Diagnostic, disabled by default. Sun angle in the vertical plane square to the glass. |
+| `sensor.side_window_sun_angle_to_window` | Diagnostic, disabled by default. Sun azimuth relative to straight out from the glass. |
+| `sensor.side_window_overhang_shaded_height` | Diagnostic, disabled by default. How much of the glass, from the top, is in the overhang's shadow right now. |
+
+Enable the diagnostic sensors while comparing the model with a real shadow; they
+update every minute.
+
+## Closing a shade: the blueprint
+
+[`blueprints/automation/window_sun/close_before_direct_sun.yaml`](blueprints/automation/window_sun/close_before_direct_sun.yaml)
+closes a cover at an offset from **Next direct sun** (10 minutes early by
+default). It also closes the cover when **Direct sun** turns on, in case Home
+Assistant was down at the early time. With **Reopen when direct sun ends** turned
+on, it opens the cover after an optional delay once direct sun ends.
+
+To install it, open the file on GitHub, copy its URL, and import it from
+Settings → Automations & scenes → Blueprints → Import blueprint. Then create an
+automation from it and pick the window's **Next direct sun** sensor, its **Direct
+sun** binary sensor, and the cover.
+
+## Known limitations
+
+- Weather is ignored: the shade closes on cloudy days too.
+- The window frame's side walls aren't modelled, so closing may be slightly
+  early when the sun is at a steep angle to the wall.
+- The overhang is assumed to extend well past both sides of the window.
+- The cover closes once per day; if you open it by hand afterwards it stays open.
+- With reopen enabled, the cover opens when direct sun ends even if it was closed
+  by hand for another reason.
+
+## Troubleshooting
+
+- **Close time looks wrong.** Enable the diagnostic sensors and compare
+  **Overhang shaded height** with the real shadow on the glass. A consistent
+  difference usually means the overhang height is off; a difference that grows
+  through the afternoon usually means the window azimuth is off.
+- **Next direct sun is unknown.** No direct sun is forecast in the next three
+  days, for example a north-facing window in winter, or a horizon profile that
+  blocks everything.
+- **Diagnostics.** The helper's device page offers *Download diagnostics* with the
+  settings and forecast intervals (no location).
+
+## Removal
+
+Delete the helper from Settings → Devices & services → Helpers, delete any
+automations created from the blueprint, then uninstall it in HACS (or remove
+`custom_components/window_sun`) and restart Home Assistant.
+
+## Development
+
+```bash
+uv sync
+uv run pytest --cov=custom_components.window_sun --cov-fail-under=100
+uv run ruff check . && uv run ruff format --check . && uv run mypy custom_components/window_sun
+```
+
+Tests pin `pytest-homeassistant-custom-component`, and with it the Home Assistant
+version they run against. The example location in the tests is Griffith
+Observatory, Los Angeles.
+
+## License
+
+[Apache License 2.0](LICENSE)
