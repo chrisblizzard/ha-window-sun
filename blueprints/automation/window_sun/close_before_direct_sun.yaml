@@ -2,7 +2,8 @@ blueprint:
   name: Close cover before direct sun
   description: >-
     Close a cover shortly before direct sun reaches a window, using the forecast
-    from a Window Sun helper. Optionally reopen it when the direct sun ends.
+    from a Window Sun helper. It closes once per period of direct sun, so a cover
+    opened by hand stays open. Optionally reopen it when the direct sun ends.
   domain: automation
   author: Christopher Blizzard
   source_url: https://github.com/chrisblizzard/ha-window-sun/blob/main/blueprints/automation/window_sun/close_before_direct_sun.yaml
@@ -24,7 +25,9 @@ blueprint:
                   device_class: timestamp
         direct_sun:
           name: Direct sun
-          description: The window's "Direct sun" binary sensor.
+          description: >-
+            The window's "Direct sun" binary sensor, used to reopen the cover when
+            direct sun ends.
           selector:
             entity:
               filter:
@@ -44,9 +47,9 @@ blueprint:
         close_offset:
           name: Close offset
           description: >-
-            When to close, relative to the first direct sun. Use zero or a negative
-            value: the cover always closes when direct sun starts, so a positive
-            offset has no effect.
+            When to close, relative to the start of direct sun. Use zero or a
+            negative value: the forecast moves on once direct sun starts, so a
+            positive offset never fires.
           default:
             hours: 0
             minutes: -10
@@ -76,14 +79,11 @@ triggers:
     at:
       entity_id: !input next_direct_sun
       offset: !input close_offset
-    id: close_ahead
-    note: The sensor keeps today's start until the start itself, so a negative offset fires today.
-  - trigger: state
-    entity_id: !input direct_sun
-    from: "off"
-    to: "on"
-    id: close_now
-    note: Safety net if the early close was missed. Requiring "off" keeps a restart from re-closing a shade opened by hand.
+    id: close
+    note: >-
+      The sensor keeps today's start until the start itself, so a negative offset
+      fires today. This is the only close, so a cover opened by hand afterwards
+      stays open.
   - trigger: state
     entity_id: !input direct_sun
     from: "on"
@@ -96,9 +96,7 @@ actions:
   - choose:
       - conditions:
           - condition: trigger
-            id:
-              - close_ahead
-              - close_now
+            id: close
         sequence:
           - action: cover.close_cover
             target: !input cover

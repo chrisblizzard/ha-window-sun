@@ -76,7 +76,7 @@ async def _advance_to(
 async def test_closes_ten_minutes_early(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, automation: None
 ) -> None:
-    """With the defaults the cover closes 10 minutes early and again at the start."""
+    """With the defaults the cover closes 10 minutes early, and only then."""
     close_calls: list[ServiceCall] = async_mock_service(hass, "cover", "close_cover")
     start = _timestamp(hass, "sensor.side_window_next_direct_sun")
 
@@ -87,8 +87,29 @@ async def test_closes_ten_minutes_early(
     assert len(close_calls) == 1
     assert close_calls[0].data["entity_id"] == [COVER]
 
+    await _advance_to(hass, freezer, start + timedelta(minutes=5))
+    assert len(close_calls) == 1, "a cover opened by hand must stay open"
+
+
+@pytest.mark.freeze_time(MORNING)
+@pytest.mark.usefixtures("init_integration")
+@pytest.mark.parametrize(
+    "automation",
+    [pytest.param({"close_offset": {"hours": 0, "minutes": 0, "seconds": 0}}, id="0")],
+    indirect=True,
+)
+async def test_zero_offset_closes_at_start(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, automation: None
+) -> None:
+    """A zero offset closes when direct sun starts, before the sensor moves on."""
+    close_calls: list[ServiceCall] = async_mock_service(hass, "cover", "close_cover")
+    start = _timestamp(hass, "sensor.side_window_next_direct_sun")
+
+    await _advance_to(hass, freezer, start - timedelta(seconds=1))
+    assert close_calls == []
+
     await _advance_to(hass, freezer, start)
-    assert len(close_calls) == 2
+    assert len(close_calls) == 1
 
 
 @pytest.mark.freeze_time(MORNING)
@@ -136,16 +157,16 @@ async def test_no_reopen_by_default(
 @pytest.mark.freeze_time(AFTER_EARLY_CLOSE)
 @pytest.mark.usefixtures("init_integration")
 @pytest.mark.parametrize("automation", [{}], indirect=True)
-async def test_started_after_early_close_time_still_closes(
+async def test_started_after_early_close_time_does_not_close(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, automation: None
 ) -> None:
-    """If HA starts after the early close time, the cover closes when sun starts."""
+    """If HA starts after the early close time, that close is skipped, not retried."""
     close_calls: list[ServiceCall] = async_mock_service(hass, "cover", "close_cover")
     start = _timestamp(hass, "sensor.side_window_next_direct_sun")
     assert start - AFTER_EARLY_CLOSE < timedelta(minutes=10)
 
-    await _advance_to(hass, freezer, start)
-    assert len(close_calls) == 1
+    await _advance_to(hass, freezer, start + timedelta(minutes=5))
+    assert close_calls == []
 
 
 @pytest.mark.freeze_time(AFTERNOON)

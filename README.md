@@ -83,9 +83,10 @@ update every minute.
 
 [`blueprints/automation/window_sun/close_before_direct_sun.yaml`](blueprints/automation/window_sun/close_before_direct_sun.yaml)
 closes a cover at an offset from **Next direct sun** (10 minutes early by
-default; use zero or a negative offset), and again when **Direct sun** turns on, in case the early close was
-missed or the cover was opened in between. With **Reopen when direct sun ends** turned
-on, it opens the cover after an optional delay once direct sun ends.
+default; use zero or a negative offset). It closes once per period of direct
+sun, so if you open the cover again it stays open. With **Reopen when direct sun
+ends** turned on, it opens the cover after an optional delay once direct sun
+ends.
 
 To install it, open the file on GitHub, copy its URL, and import it from
 Settings → Automations & scenes → Blueprints → Import blueprint. Then create an
@@ -98,13 +99,13 @@ sun** binary sensor, and the cover.
 - The window frame's side walls aren't modelled, so closing may be slightly
   early when the sun is at a steep angle to the wall.
 - The overhang is assumed to extend well past both sides of the window.
-- The cover closes at the early time and again when direct sun starts. If you
-  open it by hand after direct sun has started, it stays open.
+- The close isn't retried. If Home Assistant is down at the close time, or the
+  cover misses the command, the cover stays open for that period of direct sun.
 - With reopen enabled, the cover opens when direct sun ends even if it was closed
   by hand for another reason.
-- Changing a window's settings reloads the helper. If the new settings put the
-  sun on the glass right away, the blueprint doesn't close the cover for the
-  rest of that afternoon (a reload looks the same as a restart); close it by hand.
+- Changing a window's settings reloads the helper. If the new settings move the
+  close time into the past, the blueprint doesn't close the cover for that
+  period of direct sun; close it by hand.
 
 ## Troubleshooting
 
