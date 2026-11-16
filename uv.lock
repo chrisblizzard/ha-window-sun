@@ -6,6 +6,10 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 
+[options]
+exclude-newer = "2026-11-09T02:53:48.194110239Z"
+exclude-newer-span = "P7D"
+
 [[package]]
 name = "acme"
 version = "5.7.0"

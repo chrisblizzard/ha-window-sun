@@ -145,6 +145,13 @@ policy allows GitHub's own actions and `astral-sh/setup-uv`, so the hassfest and
 HACS images run from local actions in `.github/actions/`, pinned by digest; to
 update one, replace its digest with the current one for the tag in its comment.
 
+Dependencies wait a week before they're used. Dependabot's cooldown holds back
+the packages it bumps, `exclude-newer = "7 days"` in `pyproject.toml` stops uv
+from resolving anything newer, indirect dependencies included, and
+`tests/test_lockfile_age.py` fails if `uv.lock` names a file uploaded within the
+week. For an urgent fix, add the package to `ALLOWED_NEWER` in that test and to
+`exclude-newer-package` under `[tool.uv]`, and remove both once it is a week old.
+
 ## License
 
 [Apache License 2.0](LICENSE)

@@ -15,6 +15,10 @@ dev = [
 
 [tool.uv]
 package = false
+# Resolve only versions at least a week old, indirect dependencies included, so a
+# hijacked release has time to be caught before it reaches the lockfile.
+# tests/test_lockfile_age.py checks the lockfile keeps to it.
+exclude-newer = "7 days"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
