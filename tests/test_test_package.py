@@ -96,16 +96,35 @@ def test_old_package_is_reported(lock: dict[str, Any], sources: dict[str, str]) 
 BLUEPRINT = "blueprints/automation/window_sun/close_before_direct_sun.yaml"
 
 
+README_MINIMUM = re.compile(r"Requires Home Assistant (\d+\.\d+(?:\.\d+)?) or later\.")
+
+
+def _stated_minimums() -> dict[str, str]:
+    """Each place the project states its minimum Home Assistant version."""
+    blueprint = load_yaml_dict(str(ROOT / BLUEPRINT))
+    readme = README_MINIMUM.search((ROOT / "README.md").read_text())
+    assert readme, "README.md no longer states a minimum Home Assistant version"
+    return {
+        "hacs.json": json.loads((ROOT / "hacs.json").read_text())["homeassistant"],
+        BLUEPRINT: blueprint["blueprint"]["homeassistant"]["min_version"],
+        "README.md": readme.group(1),
+    }
+
+
 def test_stated_minimums_are_tested() -> None:
     """No stated minimum Home Assistant version is newer than the one under test."""
     lock = tomllib.loads((ROOT / "uv.lock").read_text())
     tested = next(p["version"] for p in lock["package"] if p["name"] == "homeassistant")
-    blueprint = load_yaml_dict(str(ROOT / BLUEPRINT))
-    minimums = {
-        "hacs.json": json.loads((ROOT / "hacs.json").read_text())["homeassistant"],
-        BLUEPRINT: blueprint["blueprint"]["homeassistant"]["min_version"],
-    }
-    assert minimums_above_tested(tested, minimums) == []
+    assert minimums_above_tested(tested, _stated_minimums()) == []
+
+
+def test_stated_minimums_agree() -> None:
+    """Every place that states the minimum states the same one.
+
+    The README gives it as year.month, which means the .0 release.
+    """
+    minimums = _stated_minimums()
+    assert len({(*_version(v), 0, 0)[:3] for v in minimums.values()}) == 1, minimums
 
 
 def test_minimums_at_or_below_tested_pass() -> None:

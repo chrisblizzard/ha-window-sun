@@ -21,7 +21,7 @@ than on a polling interval.
 
 ## Installation
 
-Requires Home Assistant 2026.9 or later.
+Requires Home Assistant 2026.11 or later.
 
 **HACS:** HACS → ⋮ → Custom repositories → add
 `https://github.com/chrisblizzard/ha-window-sun` as an *Integration*, install
