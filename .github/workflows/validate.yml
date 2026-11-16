@@ -8,21 +8,39 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   hassfest:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: home-assistant/actions/hassfest@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The image home-assistant/actions/hassfest runs, pinned by digest. The
+      # container gets the workspace mounted at /github/workspace.
+      - uses: docker://ghcr.io/home-assistant/hassfest@sha256:da6522993280166fe072704989a2b4c33e639e8ceb69c8ab6ad7ec5045c1a1e3 # latest, 2026-11-15
 
   hacs:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: hacs/action@main
-        with:
-          category: integration
+      # The image hacs/action runs, pinned by digest. A docker:// step gets no
+      # action.yml defaults, so it is given its inputs as INPUT_* variables.
+      - uses: docker://ghcr.io/hacs/action@sha256:187499a09c5d41f9f0d42ff80d203ed87b974c028290140913b61e005fb0aab2 # main, 2026-11-15
+        env:
+          INPUT_CATEGORY: integration
           # No official brand assets or screenshots for this integration.
-          ignore: brands images
+          INPUT_IGNORE: brands images
+          INPUT_REPOSITORY: ${{ github.repository }}
+          INPUT_COMMENT: "false"
+          INPUT_GITHUB_TOKEN: ${{ github.token }}

@@ -138,6 +138,12 @@ Tests pin `pytest-homeassistant-custom-component`, and with it the Home Assistan
 version they run against. The example location in the tests is Griffith
 Observatory, Los Angeles.
 
+`tests/test_workflows.py` holds the workflows to their safety rules: no default
+token scopes, a timeout on every job, actions pinned to a commit SHA and images
+to a digest. Dependabot keeps the action pins and `uv.lock` current. The hassfest
+and HACS images are pinned by digest in `.github/workflows/validate.yml`; to
+update one, replace its digest with the current one for the tag in its comment.
+
 ## License
 
 [Apache License 2.0](LICENSE)
