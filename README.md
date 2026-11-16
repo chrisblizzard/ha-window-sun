@@ -140,8 +140,9 @@ Observatory, Los Angeles.
 
 `tests/test_workflows.py` holds the workflows to their safety rules: no default
 token scopes, a timeout on every job, actions pinned to a commit SHA and images
-to a digest. Dependabot keeps the action pins and `uv.lock` current. The hassfest
-and HACS images are pinned by digest in `.github/workflows/validate.yml`; to
+to a digest. Dependabot keeps the action pins and `uv.lock` current. The actions
+policy allows GitHub's own actions and `astral-sh/setup-uv`, so the hassfest and
+HACS images run from local actions in `.github/actions/`, pinned by digest; to
 update one, replace its digest with the current one for the tag in its comment.
 
 ## License
