@@ -69,8 +69,10 @@ def test_old_test_package_is_gone() -> None:
     sources = {str(p): p.read_text() for p in (ROOT / "tests").rglob("*.py")}
     assert stale_test_package(lock, sources) == []
 
+
 def test_clean_inputs_pass() -> None:
     assert stale_test_package(GOOD_LOCK, {"tests/test_x.py": GOOD_SOURCE}) == []
+
 
 @pytest.mark.parametrize(("lock", "sources"), BAD)  # ids below
 def test_old_package_is_reported(lock, sources) -> None:
