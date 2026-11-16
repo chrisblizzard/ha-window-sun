@@ -140,7 +140,9 @@ Observatory, Los Angeles.
 
 `tests/test_workflows.py` holds the workflows to their safety rules: no default
 token scopes, a timeout on every job, actions pinned to a commit SHA and images
-to a digest. Dependabot keeps the action pins and `uv.lock` current. The actions
+to a digest. Dependabot proposes updates to the action pins and to the dev
+dependencies in `pyproject.toml`, and its security updates propose fixes for any
+package in `uv.lock` with an alert, indirect ones included. The actions
 policy allows GitHub's own actions and `astral-sh/setup-uv`, so the hassfest and
 HACS images run from local actions in `.github/actions/`, pinned by digest; to
 update one, replace its digest with the current one for the tag in its comment.
@@ -149,22 +151,12 @@ Dependencies wait a week before they're used. Dependabot's cooldown holds back
 the packages it bumps, `exclude-newer = "7 days"` in `pyproject.toml` stops uv
 from resolving anything newer, indirect dependencies included, and
 `tests/test_lockfile_age.py` fails if `uv.lock` names a file uploaded within the
-week. For an urgent fix, add the package to `ALLOWED_NEWER` in that test and to
-`exclude-newer-package` under `[tool.uv]`, and remove both once it is a week old.
-
-### Releasing
-
-Set the new version in `custom_components/window_sun/manifest.json`, merge it to
-`main`, then tag that commit and push the tag:
-
-```bash
-git tag -a v0.2.0 -m v0.2.0
-git push origin v0.2.0
-```
-
-`.github/workflows/release.yml` checks that the tag matches the manifest's
-version and is on `main`, runs the CI checks again, then publishes a GitHub
-release with generated notes. HACS offers each release as a version.
+week. Security fixes wait out the week too. If one ever can't, list every package
+the fix needs at a version under a week old, including any it pins, in
+`exclude-newer-package` under `[tool.uv]` (for example
+`exclude-newer-package = { certifi = "1 hour" }`) and in `ALLOWED_NEWER` in that
+test, then run `uv lock --upgrade-package <name>`. Remove both once the versions
+are a week old.
 
 ## License
 
