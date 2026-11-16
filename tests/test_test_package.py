@@ -9,11 +9,13 @@ The old names are built rather than written out, so this file doesn't report
 itself.
 """
 
+import json
 from pathlib import Path
 import re
 import tomllib
 from typing import Any
 
+from homeassistant.util.yaml import load_yaml_dict
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +35,19 @@ def stale_test_package(lock: dict[str, Any], sources: dict[str, str]) -> list[st
         if OLD_IMPORT.search(text)
     ]
     return problems
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split("."))
+
+
+def minimums_above_tested(tested: str, minimums: dict[str, str]) -> list[str]:
+    """The stated minimum versions newer than the version under test."""
+    return [
+        f"{path} states {minimum}, above the tested {tested}"
+        for path, minimum in minimums.items()
+        if _version(minimum) > _version(tested)
+    ]
 
 
 def test_old_test_package_is_gone() -> None:
@@ -76,3 +91,44 @@ BAD = [
 def test_old_package_is_reported(lock: dict[str, Any], sources: dict[str, str]) -> None:
     """The old package in the lock, or imported by a test, is reported."""
     assert stale_test_package(lock, sources)
+
+
+BLUEPRINT = "blueprints/automation/window_sun/close_before_direct_sun.yaml"
+
+
+def test_stated_minimums_are_tested() -> None:
+    """No stated minimum Home Assistant version is newer than the one under test."""
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    tested = next(p["version"] for p in lock["package"] if p["name"] == "homeassistant")
+    blueprint = load_yaml_dict(str(ROOT / BLUEPRINT))
+    minimums = {
+        "hacs.json": json.loads((ROOT / "hacs.json").read_text())["homeassistant"],
+        BLUEPRINT: blueprint["blueprint"]["homeassistant"]["min_version"],
+    }
+    assert minimums_above_tested(tested, minimums) == []
+
+
+def test_minimums_at_or_below_tested_pass() -> None:
+    """A minimum equal to or older than the tested version is fine.
+
+    2026.9.0 is older than 2026.11.1, though it sorts after it as text.
+    """
+    minimums = {"a": "2026.11.0", "b": "2026.11.1", "c": "2026.9.0"}
+    assert minimums_above_tested("2026.11.1", minimums) == []
+
+
+@pytest.mark.parametrize(
+    ("tested", "minimums"),
+    [
+        pytest.param("2026.11.0", {"a": "2026.12.0"}, id="next_month"),
+        pytest.param("2026.11.0", {"a": "2026.11.1"}, id="next_patch"),
+        pytest.param("2026.11.0", {"a": "2027.1.0"}, id="next_year"),
+    ],
+)
+def test_minimum_above_tested_is_reported(
+    tested: str, minimums: dict[str, str]
+) -> None:
+    """A minimum newer than the tested version is reported, compared as numbers."""
+    assert minimums_above_tested(tested, minimums) == [
+        f"a states {minimums['a']}, above the tested {tested}"
+    ]
