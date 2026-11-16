@@ -6,8 +6,8 @@ from unittest.mock import PropertyMock, patch
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.syrupy import HomeAssistantSnapshotExtension
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.window_sun import PLATFORMS
@@ -34,15 +34,10 @@ SIDE_WINDOW_OPTIONS = {
 def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
     """Use the Home Assistant snapshot format whichever plugin registered first.
 
-    Both syrupy and pytest-homeassistant-custom-component define `snapshot`; which
-    one wins depends on plugin load order, which differs between machines.
+    Both syrupy and pytest-homeassistant define `snapshot`; which one wins
+    depends on plugin load order, which differs between machines.
     """
     return snapshot.use_extension(HomeAssistantSnapshotExtension)
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Let Home Assistant load integrations from custom_components."""
 
 
 @pytest.fixture(autouse=True)

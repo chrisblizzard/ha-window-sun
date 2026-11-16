@@ -134,7 +134,7 @@ uv run pytest --cov=custom_components.window_sun --cov-fail-under=100
 uv run ruff check . && uv run ruff format --check . && uv run mypy custom_components/window_sun
 ```
 
-Tests pin `pytest-homeassistant-custom-component`, and with it the Home Assistant
+Tests pin `pytest-homeassistant`, and with it the Home Assistant
 version they run against. The example location in the tests is Griffith
 Observatory, Los Angeles.
 
