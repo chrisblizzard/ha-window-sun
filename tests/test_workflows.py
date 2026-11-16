@@ -58,11 +58,15 @@ def job_permissions(text: str) -> list[str]:
 
 
 def job_timeouts(text: str) -> list[str]:
-    """Every job sets timeout-minutes, so a hung job can't run for six hours."""
+    """Every job sets timeout-minutes, so a hung job can't run for six hours.
+
+    A job that calls a reusable workflow can't set one; the called workflow's
+    own jobs carry theirs, and this rule checks them in that file.
+    """
     return [
         f"job {name} has no timeout-minutes"
         for name, job in _jobs(text).items()
-        if not isinstance(job.get("timeout-minutes"), int)
+        if "uses" not in job and not isinstance(job.get("timeout-minutes"), int)
     ]
 
 
@@ -190,6 +194,10 @@ jobs:
         with:
           path: out
           retention-days: 3
+  call:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/other.yml
 """
 
 BAD = [

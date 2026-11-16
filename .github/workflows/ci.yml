@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # release.yml runs these checks again on the tagged commit.
+  workflow_call:
 
 permissions: {}
 
@@ -25,6 +27,8 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           python-version: "3.14"
+          # No cache when release.yml calls this for a tag: a release restores none.
+          enable-cache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
