@@ -152,6 +152,20 @@ from resolving anything newer, indirect dependencies included, and
 week. For an urgent fix, add the package to `ALLOWED_NEWER` in that test and to
 `exclude-newer-package` under `[tool.uv]`, and remove both once it is a week old.
 
+### Releasing
+
+Set the new version in `custom_components/window_sun/manifest.json`, merge it to
+`main`, then tag that commit and push the tag:
+
+```bash
+git tag -a v0.2.0 -m v0.2.0
+git push origin v0.2.0
+```
+
+`.github/workflows/release.yml` checks that the tag matches the manifest's
+version and is on `main`, runs the CI checks again, then publishes a GitHub
+release with generated notes. HACS offers each release as a version.
+
 ## License
 
 [Apache License 2.0](LICENSE)
