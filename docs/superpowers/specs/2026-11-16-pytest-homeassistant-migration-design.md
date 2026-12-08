@@ -65,9 +65,10 @@ From the trial in a throwaway clone, where every check passed afterwards:
   regenerated. In the trial, each of the six entities changed in exactly two
   lines: `config_subentry_id` from `<ANY>` to `None`, and `device_id` from
   `<ANY>` to the device it belongs to. The new package records these exactly.
-- `hacs.json`: `"homeassistant"` from `2026.9.0` to `2026.11.0`. (Your decision.)
-- The blueprint's `min_version`: from `2026.6.0` to `2026.11.0`. (My call,
-  applying your reason: its tests also run only on 2026.11.)
+- `hacs.json`: `"homeassistant"` from `2026.9.0` to `2026.11.0`, the only
+  version the tests cover.
+- The blueprint's `min_version`: from `2026.6.0` to `2026.11.0`, for the same
+  reason: its tests also run only on 2026.11.
 - `README.md`: the Development section names the new package.
 
 ## Tests
@@ -75,7 +76,7 @@ From the trial in a throwaway clone, where every check passed afterwards:
 - No new behaviour, so no new behaviour tests. The existing 159 tests are the
   proof: they must all pass on the new package, unchanged apart from imports and
   the fixture removal.
-- One guard test (my call): `uv.lock` holds no
+- One guard test: `uv.lock` holds no
   `pytest-homeassistant-custom-component`, and no test imports it, so the two
   packages can't end up installed together. It is shown failing on a lockfile
   and a test file that still name the old package.
