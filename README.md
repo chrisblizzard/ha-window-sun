@@ -144,8 +144,10 @@ to a digest. Dependabot proposes updates to the action pins and to the dev
 dependencies in `pyproject.toml`, and its security updates propose fixes for any
 package in `uv.lock` with an alert, indirect ones included. The actions
 policy allows GitHub's own actions and `astral-sh/setup-uv`, so the hassfest and
-HACS images run from local actions in `.github/actions/`, pinned by digest; to
-update one, replace its digest with the current one for the tag in its comment.
+HACS images run from local actions in `.github/actions/`, pinned by digest.
+Dependabot doesn't update them: to update one, replace its digest with the
+current one for the tag in its comment. Keep hassfest's tag at the Home Assistant
+version the tests run against.
 
 Dependencies wait a week before they're used. Dependabot's cooldown holds back
 the packages it bumps, `exclude-newer = "7 days"` in `pyproject.toml` stops uv
