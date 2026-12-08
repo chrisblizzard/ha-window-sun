@@ -2,8 +2,9 @@ name: hassfest
 description: >-
   Validate the integration with Home Assistant's hassfest. The repository's
   actions policy allows local actions only, so this runs the image that
-  home-assistant/actions/hassfest runs, pinned by digest. The runner mounts the
+  home-assistant/actions/hassfest runs, pinned by digest to the build for the
+  Home Assistant version the tests run against. The runner mounts the
   workspace at /github/workspace, where hassfest looks for it.
 runs:
   using: docker
-  image: docker://ghcr.io/home-assistant/hassfest@sha256:da6522993280166fe072704989a2b4c33e639e8ceb69c8ab6ad7ec5045c1a1e3 # latest, 2026-11-15
+  image: docker://ghcr.io/home-assistant/hassfest@sha256:d5269221a05a4b744f2bf88d22af9449f8c490bbc54c9097a9c53cd9cfc76bfe # 2026.11.3
